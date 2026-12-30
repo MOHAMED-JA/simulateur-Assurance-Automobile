@@ -1579,6 +1579,7 @@ html[data-theme="dark"] { --status-new: #8d97ab; }
 .install-card b { color: var(--ink); font-weight: 600; }
 .icon--inline { width: 15px; height: 15px; vertical-align: -3px; color: var(--ink); }
 .install-grid.is-handheld .install-qr { order: 2; }
+.install-grid.is-handheld .install-card:not(.is-you) { display: none; }
 
 /* Offre : code QR à côté de l'assistance */
 .doc-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; margin-top: 20px; align-items: stretch; }
@@ -2669,8 +2670,8 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
           <section class="install-card" data-os="android" aria-labelledby="installAndroid">
             <h3 id="installAndroid"><svg class="icon"><use href="#i-phone"/></svg> Android <span>Chrome</span><em class="install-you">Votre appareil</em></h3>
             <ol>
-              <li>Ouvrez le lien dans Chrome.</li>
-              <li>Touchez <b>Installer</b> en haut de l'écran, ou le menu <svg class="icon icon--inline" role="img" aria-label="trois points"><use href="#i-dots"/></svg> puis <b>Installer l'application</b>.</li>
+              <li>Une croix <b>✕</b> en haut à gauche ? Touchez <svg class="icon icon--inline" role="img" aria-label="trois points"><use href="#i-dots"/></svg> en haut à droite, puis <b>Ouvrir dans Chrome</b>. Sinon, passez à l'étape 2.</li>
+              <li>Dans Chrome, touchez <svg class="icon icon--inline" role="img" aria-label="trois points"><use href="#i-dots"/></svg> puis <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</li>
               <li>Confirmez : l'icône apparaît sur l'écran d'accueil.</li>
             </ol>
           </section>
@@ -5753,8 +5754,8 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   function syncInstallBanner() {
     const os = deviceOs();
     // Chrome annonce lui-même qu'il peut installer : s'il se tait, l'application est sans doute déjà là.
-    // iPhone, navigateurs sans cette annonce et navigateurs intégrés (WhatsApp, Facebook) : on montre les étapes.
-    const steps = os === 'ios' || !('onbeforeinstallprompt' in window) || /; wv\)/.test(navigator.userAgent);
+    // iPhone, navigateurs sans cette annonce et pages ouvertes depuis une autre application : on montre les étapes.
+    const steps = os === 'ios' || !('onbeforeinstallprompt' in window) || /; wv\)/.test(navigator.userAgent) || /^android-app:/.test(document.referrer);
     const show = Boolean(os) && !isStandalone() && !$('#homeIntro').hidden && (installPrompt || steps)
       && !(Date.now() - Number(store.get('installPause')) < BANNER_PAUSE);
     if (!show) { hideInstallBanner(false); return; }
