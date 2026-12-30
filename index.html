@@ -4052,7 +4052,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     set('offreUsage', USAGES[v.usage].label);
     $('#offreCaracRow').hidden = !rcSeule(v);
     set('offreCarac', vehicleFacts(v).join(' · '));
-    $('#offreAssist').hidden = rcSeule(v); // l'assistance ne figure pas dans une offre RC seule
+    $('#offreAssist').hidden = !state.g.assistance.enabled; // l'encadré n'a de sens que si la garantie est souscrite
     $('#dateOffre').textContent = new Date().toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
 
     const q = lastQuote || computeQuote();
