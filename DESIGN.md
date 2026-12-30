@@ -308,6 +308,8 @@ When the premium card (or the phone's premium bar) is on screen, it grows into t
 "Où va votre prime" is a single horizontal stacked bar (16px, 2px surface gaps, 4px rounded data end) with a legend of five tiles: swatch and name, then the amount in DT and the share in percent. Hovering a segment shows an ink tooltip with the amount, share and name. It appears in step 3 once the quote is ready and in the printed offer above the total, where the legend sits on one row of five.
 
 ### Installed app
+On phones, a floating card at the bottom of the home screen (one row: app icon, title, cobalt button, close button; no icon below 360px; not shown on screens under 600px high, where it would cover the main button) offers the installation; it follows the light and dark surfaces.
+
 The icon is the car mark on flat Electric Cobalt (rounded square; full-bleed for maskable and Apple icons). The "Installer" button (secondary, in the top bar and on the home screen, shortened to "Installer" on phones) is hidden only when the app already runs installed. It opens the "Installer l'application" dialog: a QR code to the public address with `#installer`, two step cards (Android Chrome, iPhone Safari; the visitor's own system comes first on Cobalt Mist with a "Votre appareil" chip), the address with a copy button and a link to the printable poster `assets/qr/installer-application.png`. When the browser offers installation, a primary "Installer sur cet appareil" button appears in the dialog. On a phone the QR moves below the steps. Offline and back-online states are announced by toasts, never by a permanent banner.
 
 ### Author credit
