@@ -722,20 +722,13 @@ html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { 
 .input[type="number"] { -moz-appearance: textfield; }
 .input[type="number"]::-webkit-outer-spin-button, .input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-.usage-field {
-  display: flex; align-items: center; gap: 12px;
-  min-height: 46px; padding: 6px 14px 6px 6px; border-radius: 10px;
-  background: var(--surface-2); color: var(--ink); font-weight: 550;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.usage-tile {
-  flex: none; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center;
-  background: var(--surface); color: var(--accent-text);
-  box-shadow: 0 0 0 1px var(--line), var(--shadow-xs);
-}
-.usage-tile .icon { width: 20px; height: 20px; }
-.usage-field small { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-weight: 500; font-size: .8rem; color: var(--muted); }
-.usage-field small .icon { width: 14px; height: 14px; }
+/* Champ sur toute la largeur de la grille (usage du véhicule) */
+.field--wide { grid-column: 1 / -1; }
+/* Usage sans formule : seule la RC est tarifée */
+.usage-note { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 13px 16px; border-radius: var(--r); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); color: var(--ink); font-size: .94rem; line-height: 1.5; }
+.usage-note .icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--accent-text); }
+.tarif-source { margin: 12px 2px 0; font-size: .84rem; line-height: 1.5; color: var(--muted); }
+.tarif-source a { color: var(--accent-text); text-underline-offset: 3px; }
 
 /* Contrôle segmenté (fractionnement, menu Affichage) */
 .segmented.segmented--3 { grid-template-columns: repeat(3, 1fr); }
@@ -2065,15 +2058,41 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
             <fieldset class="group">
               <legend>Caractéristiques</legend>
               <div class="grid-2">
-                <div class="field">
-                  <span class="label" id="usageLabel">Usage du véhicule</span>
-                  <div class="usage-field" role="group" aria-labelledby="usageLabel"><span class="usage-tile" aria-hidden="true"><svg class="icon"><use href="#g-rc"/></svg></span>Privé ou Affaires<small><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Usage fixe</small></div>
+                <div class="field field--wide">
+                  <label for="usage">Usage du véhicule</label>
+                  <select class="select" id="usage" name="usage" aria-describedby="usageHint"></select>
+                  <p class="hint" id="usageHint" hidden></p>
                 </div>
-                <div class="field">
+                <div class="field" data-champ="poidsTotal" hidden>
+                  <label for="poidsTotal">Poids total</label>
+                  <div class="affix"><input class="input" type="text" id="poidsTotal" name="poidsTotal" inputmode="decimal" autocomplete="off" placeholder="Ex. 7,5" aria-describedby="ptError ptHint"><span class="affix-unit">t</span></div>
+                  <p class="field-error" id="ptError" hidden><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span></span></p>
+                  <p class="hint" id="ptHint"></p>
+                </div>
+                <div class="field" data-champ="chargeUtile" hidden>
+                  <label for="chargeUtile">Charge utile</label>
+                  <div class="affix"><input class="input" type="text" id="chargeUtile" name="chargeUtile" inputmode="decimal" autocomplete="off" placeholder="Ex. 10" aria-describedby="cuError cuHint cuWarn"><span class="affix-unit">t</span></div>
+                  <p class="field-error" id="cuError" hidden><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span></span></p>
+                  <p class="hint" id="cuHint"></p>
+                  <p class="hint-warn" id="cuWarn" hidden><svg class="icon"><use href="#i-warn"/></svg><span>La charge utile atteint ou dépasse le poids total : vérifiez la saisie.</span></p>
+                </div>
+                <div class="field" data-champ="typeTracteur" hidden>
+                  <label for="typeTracteur">Type de machine</label>
+                  <select class="select" id="typeTracteur" name="typeTracteur" aria-describedby="ttError ttHint"></select>
+                  <p class="field-error" id="ttError" hidden><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span></span></p>
+                  <p class="hint" id="ttHint"></p>
+                </div>
+                <div class="field" data-champ="cylindree" hidden>
+                  <label for="cylindree">Cylindrée</label>
+                  <div class="affix"><input class="input" type="text" id="cylindree" name="cylindree" inputmode="decimal" autocomplete="off" placeholder="Ex. 125" aria-describedby="cyError cyHint"><span class="affix-unit">cm³</span></div>
+                  <p class="field-error" id="cyError" hidden><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span></span></p>
+                  <p class="hint" id="cyHint"></p>
+                </div>
+                <div class="field" data-champ="places">
                   <label for="places">Nombre de places</label>
                   <input class="input" type="number" id="places" name="places" min="2" max="9" value="5" inputmode="numeric" autocomplete="off">
                 </div>
-                <div class="field">
+                <div class="field" data-champ="cv">
                   <label for="cv">Nombre de CV</label>
                   <select class="select" id="cv" name="cv"></select>
                   <p class="hint" id="cvHint"></p>
@@ -2086,7 +2105,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
                 </div>
               </div>
             </fieldset>
-            <fieldset class="group">
+            <fieldset class="group" data-champ="valeurs">
               <legend>Valeurs</legend>
               <div class="grid-2">
                 <div class="field">
@@ -2106,7 +2125,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
             <fieldset class="group">
               <legend>Tarification</legend>
               <div class="grid-2">
-                <div class="field">
+                <div class="field" data-champ="classe">
                   <label for="classBonusMalus">Classe bonus-malus</label>
                   <select class="select" id="classBonusMalus" name="classBonusMalus"></select>
                   <p class="hint" id="bmHint"></p>
@@ -2134,10 +2153,11 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
             <span class="step-tile" aria-hidden="true"><svg class="icon"><use href="#i-list"/></svg></span>
             <div>
               <h2 id="step2Title" tabindex="-1">Garanties</h2>
-              <p>Choisissez la formule, puis les garanties souhaitées</p>
+              <p id="step2Sub">Choisissez la formule, puis les garanties souhaitées</p>
             </div>
           </header>
-          <div class="formula-choice" role="radiogroup" aria-label="Choix de la formule">
+          <p class="usage-note" id="usageNote" hidden><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span></span></p>
+          <div class="formula-choice" id="formulaChoice" role="radiogroup" aria-label="Choix de la formule">
             <label class="formula-card" id="btnFormuleBasique">
               <input type="radio" name="formula" value="basique" checked>
               <span class="formula-name">Formule basique</span>
@@ -2168,7 +2188,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
               <p>Détail des primes par garantie</p>
             </div>
           </header>
-          <div class="panel reduction">
+          <div class="panel reduction" id="reductionPanel">
             <div class="reduction-plate" aria-hidden="true"><strong id="reductionPlate">0</strong><small>%</small></div>
             <div class="reduction-body">
               <label class="label reduction-label" for="reductionSlider">Taux de réduction</label>
@@ -2208,6 +2228,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
               <tfoot id="resultsTableFoot"></tfoot>
             </table>
           </div>
+          <p class="tarif-source" id="tarifSource">Tarif RC : <a href="https://mohamed-ja.github.io/observatoire-assurance-tunisie/fr/reglementation/circulaire-2017-1/" target="_blank" rel="noopener">circulaire du ministre des finances n° 1/2017 du 28 février 2017<span class="sr-only"> (nouvel onglet)</span></a><span id="tarifSourceBm"> ; bonus-malus : <a href="https://mohamed-ja.github.io/observatoire-assurance-tunisie/fr/reglementation/decision-2019-05-08/" target="_blank" rel="noopener">décision du 8 mai 2019<span class="sr-only"> (nouvel onglet)</span></a></span>.</p>
           <div class="tools-bar">
             <button type="button" class="btn btn--ghost" id="openPacksBtn"><svg class="icon"><use href="#i-compare"/></svg> Propositions en 3 formules</button>
             <button type="button" class="btn btn--ghost" id="openShareBtn"><svg class="icon"><use href="#i-share"/></svg> Partager la simulation</button>
@@ -2234,7 +2255,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
           <dl class="meter-meta">
             <div><dt>Formule</dt><dd id="meterFormula">Basique</dd></div>
             <div><dt>Fractionnement</dt><dd id="meterFraction">Annuel</dd></div>
-            <div><dt>Réduction</dt><dd id="meterReduction">0 %</dd></div>
+            <div id="meterReductionRow"><dt>Réduction</dt><dd id="meterReduction">0 %</dd></div>
           </dl>
         </div>
         <div class="panel costs" id="costsPanel" hidden>
@@ -2396,6 +2417,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
         <h3>Données du véhicule</h3>
         <dl class="doc-grid doc-grid--2">
           <div><dt>Usage</dt><dd id="offreUsage">Privé ou Affaires</dd></div>
+          <div id="offreCaracRow" hidden><dt>Caractéristiques</dt><dd id="offreCarac"></dd></div>
           <div><dt>Marque</dt><dd id="offreMarque">-</dd></div>
           <div><dt>Modèle</dt><dd id="offreModele">-</dd></div>
           <div><dt>DPMEC</dt><dd id="offreDPMEC">-</dd></div>
@@ -2411,7 +2433,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
       <div class="doc-section doc-mix"><h3>Répartition de la prime</h3><div id="offreMix"></div></div>
       <div class="doc-total"><span>PRIME TOTALE</span><strong id="offrePrimeTotal">0.000 DT</strong></div>
       <div class="doc-foot">
-        <div class="doc-assist">
+        <div class="doc-assist" id="offreAssist">
           <span class="doc-glyph"><svg class="icon"><use href="#g-assistance"/></svg></span>
           <p>L'assistance comprend :</p>
           <ul>
@@ -2696,20 +2718,89 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   /* ------------------------------------------------------------------
    * Barèmes
    * ------------------------------------------------------------------ */
-  // Tarif RC de base en dinars (classe 4) selon la puissance fiscale :
-  // 2 CV : 94 · 3-4 CV : 110 · 5-6 CV : 140 · 7-10 CV : 170 · 11-14 CV : 220 · 15 CV et plus : 264.
+  // Tarif RC annuel hors taxes, en dinars, avant bonus-malus (circulaire n° 1/2017 du 28 février 2017).
   // Prime nette RC = tarif de base × coefficient bonus-malus de la classe.
-  const CV_TARIF_BASE = {
-    2: 94, 3: 110, 4: 110, 5: 140, 6: 140, 7: 170, 8: 170, 9: 170, 10: 170,
-    11: 220, 12: 220, 13: 220, 14: 220, 15: 264, 16: 264, 17: 264, 18: 264,
-    19: 264, 20: 264, 21: 264, 22: 264, 23: 264, 24: 264, 25: 264, 26: 264,
-    27: 264, 28: 264, 29: 264, 30: 264, 31: 264, 32: 264, 33: 264, 34: 264,
-    35: 264, 36: 264, 37: 264, 38: 264, 39: 264, 40: 264, 41: 264, 42: 264,
-    43: 264, 44: 264, 45: 264,
+  // Tranches de CV : 2 | 3-4 | 5-6 | 7-10 | 11-14 | 15 et plus
+  const TRANCHES_CV = [2, 4, 6, 10, 14, Infinity];
+  const TARIF_CV = {
+    prive:        [94, 110, 140, 170, 220, 264],
+    marchandises: [145, 171, 214, 262, 338, 405], // propre compte et tiers, 3,5 t au plus
+    agricole:     [84, 97, 122, 150, 193, 232],
   };
-  const BONUS_MALUS_COEFFICIENTS = {
-    1: 0.7, 2: 0.8, 3: 0.9, 4: 1, 5: 1.2, 6: 1.4, 7: 1.6, 8: 2, 9: 2.5, 10: 3, 11: 3.5,
+  const TARIF_TRACTEUR = {
+    'I-roues': 42, 'I-chenilles': 31, 'II': 117,
+    'III-roues': 84, 'III-chenilles': 59, 'IV': 177,
   };
+  // La circulaire ne définit pas ces types : ils sont affichés tels quels
+  const TYPES_TRACTEUR = {
+    'I-roues': 'Type I, à roues', 'I-chenilles': 'Type I, à chenilles', 'II': 'Type II',
+    'III-roues': 'Type III, à roues', 'III-chenilles': 'Type III, à chenilles', 'IV': 'Type IV',
+  };
+  const SEUIL_T = 3.5; // à 3,5 t exactement, le véhicule reste dans « 3,5 t au plus »
+  const parCV = (table, cv) => table[TRANCHES_CV.findIndex(max => cv <= max)];
+  const excedent = tonnes => Math.max(0, tonnes - SEUIL_T); // au prorata, sans arrondi
+  const estLourd = v => v.poidsTotal > SEUIL_T;
+
+  // v : { usage, cv, poidsTotal (t), chargeUtile (t), typeTracteur, cylindree (cm³) }
+  function tarifBaseRC(v) {
+    const lourd = estLourd(v);
+    const cv = parseInt(v.cv, 10);
+    switch (v.usage || 'prive') {
+      case 'propre-compte':
+        return lourd ? 257 + 21 * excedent(v.poidsTotal) : parCV(TARIF_CV.marchandises, cv);
+      case 'tiers': // 4 DT par quintal de charge utile, soit 40 DT par tonne (version arabe signée)
+        return lourd ? 250 + 40 * excedent(v.chargeUtile) : parCV(TARIF_CV.marchandises, cv);
+      case 'agricole': // supplément compté sur le poids total
+        return parCV(TARIF_CV.agricole, cv) + (lourd ? 13 * excedent(v.poidsTotal) : 0);
+      case 'tracteur': return TARIF_TRACTEUR[v.typeTracteur];
+      case 'deux-roues': return v.cylindree <= 125 ? 62 : 168;
+      default: return parCV(TARIF_CV.prive, cv) || 140;
+    }
+  }
+  const BM_PRIVE = { 1: 0.7, 2: 0.8, 3: 0.9, 4: 1, 5: 1.2, 6: 1.4, 7: 1.6, 8: 2, 9: 2.5, 10: 3, 11: 3.5 };
+  const BM_AUTRES = { 1: 0.8, 2: 0.9, 3: 1, 4: 1.2, 5: 1.5, 6: 1.7, 7: 2 };
+  const echelleBM = usage => ((usage || 'prive') === 'prive' ? BM_PRIVE : BM_AUTRES);
+  function coefficientRC(usage, classe) {
+    if (usage === 'deux-roues') return 1; // pas de bonus-malus
+    return echelleBM(usage)[classe] || 1;
+  }
+
+  const USAGES = {
+    prive: { label: 'Privé ou Affaires', court: 'Privé ou Affaires' },
+    'propre-compte': { label: 'Transport de marchandises pour son propre compte', court: 'Marchandises, propre compte' },
+    tiers: { label: 'Transport de marchandises pour des tiers', court: 'Marchandises, pour des tiers' },
+    agricole: { label: 'Usage agricole', court: 'Usage agricole' },
+    tracteur: { label: 'Tracteurs et machines agricoles', court: 'Tracteur ou machine agricole' },
+    'deux-roues': { label: 'Deux-roues', court: 'Deux-roues' },
+  };
+  const usageOf = v => (v && Object.hasOwn(USAGES, v.usage) ? v.usage : 'prive'); // devis, brouillon ou lien ancien : privé
+  // Hors « Privé ou Affaires », seule la RC a un tarif
+  const rcSeule = v => usageOf(v) !== 'prive';
+  // Données utiles au tarif selon l'usage ; les autres champs sont masqués et ne sont pas enregistrés
+  function champsUtiles(v) {
+    const lourd = estLourd(v);
+    switch (usageOf(v)) {
+      case 'propre-compte': return ['poidsTotal', ...(lourd ? [] : ['cv']), 'classe'];
+      case 'tiers': return ['poidsTotal', lourd ? 'chargeUtile' : 'cv', 'classe'];
+      case 'agricole': return ['poidsTotal', 'cv', 'classe'];
+      case 'tracteur': return ['typeTracteur', 'classe'];
+      case 'deux-roues': return ['cylindree'];
+      default: return ['places', 'cv', 'valeurs', 'classe'];
+    }
+  }
+  const nombreFr = n => String(n).replace('.', ',');
+  // « 10 t · charge utile 4 t », « 5 CV », « Type II », « 125 cm³ » : vaut aussi pour un devis enregistré
+  function vehicleFacts(v) {
+    const utiles = champsUtiles(v);
+    const out = [];
+    if (utiles.includes('poidsTotal') && v.poidsTotal) out.push(`${nombreFr(v.poidsTotal)}${NNBSP}t`);
+    if (utiles.includes('chargeUtile') && v.chargeUtile) out.push(`charge utile ${nombreFr(v.chargeUtile)}${NNBSP}t`);
+    if (utiles.includes('typeTracteur') && TYPES_TRACTEUR[v.typeTracteur]) out.push(TYPES_TRACTEUR[v.typeTracteur]);
+    if (utiles.includes('cylindree') && v.cylindree) out.push(`${nombreFr(v.cylindree)}${NNBSP}cm³`);
+    if (utiles.includes('cv') && v.cv) out.push(`${v.cv} CV`);
+    return out;
+  }
+  const formulaName = (v, formula) => (rcSeule(v) ? 'RC seule' : formula === 'personnalisee' ? 'Personnalisée' : 'Basique');
   const COUT_CONTRAT = 25;
   const FSSR = 0.5;
   const FPAC = 0.3;
@@ -2748,6 +2839,8 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
    * ------------------------------------------------------------------ */
   const state = {
     step: 0,
+    usage: 'prive',
+    prive: null, // formule, réduction et garanties mises de côté pendant un autre usage
     guaranteesChosen: false, // passe à true à l'ouverture de l'étape 2 (Garanties)
     formula: 'basique',
     reduction: 0,
@@ -2793,8 +2886,19 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
    * Données du véhicule
    * ------------------------------------------------------------------ */
   const numberOf = id => parseFloat($('#' + id).value) || 0;
+  // Poids, charge utile et cylindrée : virgule ou point décimal ; 0 si la saisie n'est pas un nombre
+  function decimalOf(id) {
+    const t = $('#' + id).value.replace(/\s/g, '').replace(',', '.');
+    return /^\d+(\.\d*)?$/.test(t) ? parseFloat(t) : 0;
+  }
+  const TONNES_MAX = 100; // au-delà, la saisie est sans doute en kilogrammes
   function readVehicle() {
     return {
+      usage: state.usage,
+      poidsTotal: decimalOf('poidsTotal'),
+      chargeUtile: decimalOf('chargeUtile'),
+      typeTracteur: $('#typeTracteur').value,
+      cylindree: decimalOf('cylindree'),
       places: numberOf('places'),
       valeurCatalogue: numberOf('valeurCatalogue'),
       valeurVenale: numberOf('valeurVenale'),
@@ -2816,6 +2920,15 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
    * ------------------------------------------------------------------ */
   function applyRules() {
     const G = state.g;
+    if (state.usage !== 'prive') {
+      status = {};
+      GUARANTEES.forEach(d => {
+        const rc = d.id === 'rc';
+        G[d.id].enabled = rc;
+        status[d.id] = { locked: rc, reason: rc ? null : 'Tarif non disponible pour cet usage' };
+      });
+      return;
+    }
     const age = vehicleAgeYears();
     const next = {};
     GUARANTEES.forEach(d => {
@@ -2862,7 +2975,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     const capitalIndAcc = G.indacc.capital || 0;
     const tauxFranchise = G[id].franchise || 0;
     switch (id) {
-      case 'rc': return (CV_TARIF_BASE[v.cv] || 140) * (BONUS_MALUS_COEFFICIENTS[v.classBM] || 1);
+      case 'rc': return (tarifBaseRC(v) || 0) * coefficientRC(v.usage, v.classBM);
       case 'vol': return 30 + (v.valeurVenale * 2.36) / 1000;
       case 'incendie': return 30 + (v.valeurVenale * 2.75) / 1000;
       case 'defense': return 20;
@@ -2914,10 +3027,66 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
    * Rendu
    * ------------------------------------------------------------------ */
   function buildSelects() {
-    const cv = $('#cv');
-    cv.innerHTML = Object.keys(CV_TARIF_BASE).map(k => `<option value="${k}"${k === '5' ? ' selected' : ''}>${k} CV</option>`).join('');
+    $('#usage').innerHTML = Object.entries(USAGES).map(([k, u]) => `<option value="${k}">${escapeHtml(u.label)}</option>`).join('');
+    $('#cv').innerHTML = stepsOf(2, 45, 1).map(k => `<option value="${k}"${k === 5 ? ' selected' : ''}>${k} CV</option>`).join('');
+    $('#typeTracteur').innerHTML = '<option value="">Choisissez le type</option>' + Object.entries(TYPES_TRACTEUR).map(([k, t]) => `<option value="${k}">${escapeHtml(t)}</option>`).join('');
+    syncClasses('4');
+  }
+  const cvValide = cv => /^\d+$/.test(String(cv)) && Number(cv) >= 2 && Number(cv) <= 45;
+  // Classes proposées : 11 en privé, 7 pour les autres usages (les classes 8 à 11 deviennent 7)
+  function syncClasses(wanted) {
     const bm = $('#classBonusMalus');
-    bm.innerHTML = Object.keys(BONUS_MALUS_COEFFICIENTS).map(k => `<option value="${k}"${k === '4' ? ' selected' : ''}>Classe ${k}</option>`).join('');
+    const keys = Object.keys(echelleBM(state.usage));
+    const value = wanted || bm.value;
+    if (bm.options.length !== keys.length) bm.innerHTML = keys.map(k => `<option value="${k}">Classe ${k}</option>`).join('');
+    bm.value = Number(value) > keys.length ? String(keys.length) : value;
+  }
+  // Pose l'usage et sa liste de classes, sans toucher aux garanties (devis, brouillon, lien)
+  function setUsage(usage) {
+    state.usage = usageOf({ usage });
+    $('#usage').value = state.usage;
+    syncClasses();
+  }
+  // Usage changé par l'utilisateur : la configuration « privé » est mise de côté puis rendue à l'identique
+  function changeUsage(usage) {
+    if (state.usage === 'prive') {
+      state.prive = { formula: state.formula, reduction: state.reduction, on: GUARANTEES.filter(d => state.g[d.id].enabled).map(d => d.id) };
+    }
+    setUsage(usage);
+    if (state.usage === 'prive') {
+      const p = state.prive || { formula: 'basique', reduction: 0, on: BASIQUE_IDS };
+      state.formula = p.formula;
+      state.reduction = p.reduction;
+      GUARANTEES.forEach(d => { state.g[d.id].enabled = p.on.includes(d.id); });
+      state.prive = null;
+    } else {
+      state.formula = 'basique';
+      state.reduction = 0;
+    }
+    syncFormulaRadios();
+    showErrors = false;
+    refresh();
+  }
+  // Champs, notes et outils propres à l'usage en cours
+  function renderUsage() {
+    const v = readVehicle();
+    const utiles = champsUtiles(v);
+    const seule = rcSeule(v);
+    $$('[data-champ]').forEach(el => { el.hidden = !utiles.includes(el.dataset.champ); });
+    // libellé complet : la liste le coupe sur téléphone
+    $('#usageHint').innerHTML = `<b>${escapeHtml(USAGES[v.usage].label)}</b> : seule la responsabilité civile (RC-RTI) est calculée.`;
+    $('#usageHint').hidden = !seule;
+    $('#usageNote').hidden = !seule;
+    $('#usageNote span').textContent = `Usage « ${USAGES[v.usage].label} » : seule la RC-RTI est calculée. Les autres garanties, la formule et le taux de réduction concernent l’usage « ${USAGES.prive.label} ».`;
+    $('#step2Sub').textContent = seule ? 'Garantie calculée pour cet usage' : 'Choisissez la formule, puis les garanties souhaitées';
+    ['#formulaChoice', '#reductionPanel', '#openPacksBtn', '#openBudgetBtn', '#meterReductionRow'].forEach(sel => { $(sel).hidden = seule; });
+    $('#tarifSourceBm').hidden = !utiles.includes('classe');
+  }
+  // Propositions, budget et prime cible n'existent qu'en usage privé
+  function requirePrive() {
+    if (state.usage === 'prive') return true;
+    toast('Tarif non disponible pour cet usage : seule la RC est calculée.', 'warn');
+    return false;
   }
 
   function buildGuaranteeList() {
@@ -3004,7 +3173,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
         r.capitalSelect.value = val;
         r.capitalSelect.disabled = blocked;
       } else {
-        r.capitalValue.textContent = typeof s.capital === 'string' ? s.capital : formatCurrency(s.capital);
+        r.capitalValue.textContent = blocked && state.usage !== 'prive' ? '—' : typeof s.capital === 'string' ? s.capital : formatCurrency(s.capital);
       }
     });
   }
@@ -3070,7 +3239,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   function renderResults(q) {
     const body = $('#resultsTableBody');
     if (!q.ready) {
-      body.innerHTML = '<tr class="empty-row"><td colspan="5">Complétez le véhicule (étape 1) : date de PMEC et valeur vénale, pour afficher le détail des primes.</td></tr>';
+      body.innerHTML = '<tr class="empty-row"><td colspan="5">' + (q.missing && q.missing.length ? `Complétez le véhicule (étape 1) : saisissez ${listMissing(q.missing)}, pour afficher le détail des primes.` : 'Ouvrez l’étape Garanties pour afficher le détail des primes.') + '</td></tr>';
       $('#resultsTableFoot').innerHTML = '';
       return;
     }
@@ -3163,10 +3332,10 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     if (q.ready) measureDock();
     if (!q.ready) {
       $('#meterWait').innerHTML = q.missing.length
-        ? `Saisissez ${listMissing(q.missing, t => t.replace(/^(la |le )/, '$1<b>') + '</b>')} du véhicule, puis choisissez les <b>garanties</b> pour calculer la prime.`
-        : 'Véhicule complet. Choisissez les <b>garanties</b> à l’étape 2 pour calculer la prime.';
+        ? `Saisissez ${listMissing(q.missing, t => t.replace(/^(la |le )/, '$1<b>') + '</b>')} du véhicule, puis ${rcSeule(q.vehicle) ? 'ouvrez' : 'choisissez'} les <b>garanties</b> pour calculer la prime.`
+        : `Véhicule complet. ${rcSeule(q.vehicle) ? 'Ouvrez' : 'Choisissez'} les <b>garanties</b> à l’étape 2 pour calculer la prime.`;
     }
-    $('#meterFormula').textContent = state.formula === 'basique' ? 'Basique' : 'Personnalisée';
+    $('#meterFormula').textContent = formulaName(q.vehicle, state.formula);
     $('#meterFraction').textContent = q.vehicle.fractionnement === 'semestriel' ? 'Semestriel' : 'Annuel';
     $('#meterReduction').textContent = state.reduction + NNBSP + '%';
     if (!q.ready) {
@@ -3211,23 +3380,37 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     $('#primeFinale').dataset.value = formatCurrency(to);
     $('#totalPrimeNette').textContent = formatCurrency(q.totalPrimeNetteTaxes) + ' DT';
     $('#primeFinaleLine').textContent = formatCurrency(to) + ' DT';
-    $('#meterFormula').textContent = state.formula === 'basique' ? 'Basique' : 'Personnalisée';
+    $('#meterFormula').textContent = formulaName(q.vehicle, state.formula);
     $('#meterFraction').textContent = q.vehicle.fractionnement === 'semestriel' ? 'Semestriel' : 'Annuel';
     $('#meterReduction').textContent = state.reduction + NNBSP + '%';
   }
 
   function renderHints() {
     const v = readVehicle();
-    const baseRC = CV_TARIF_BASE[v.cv] || 140;
-    const coefRC = BONUS_MALUS_COEFFICIENTS[v.classBM] || 1;
-    $('#cvHint').innerHTML = `Tarif RC de base (classe 4) : <b>${formatCurrency(baseRC)} DT</b>`;
-    $('#bmHint').innerHTML = `Coefficient × ${String(coefRC).replace('.', ',')} : prime nette RC <b>${formatCurrency(baseRC * coefRC)} DT</b>`;
+    const prive = !rcSeule(v);
+    const lourd = estLourd(v);
+    const complet = !missingInputs().some(id => id !== 'pmec' && id !== 'valeurVenale');
+    const baseRC = complet ? tarifBaseRC(v) : 0;
+    const coefRC = coefficientRC(v.usage, v.classBM);
+    const base = `Tarif RC de base (classe ${prive ? 4 : 3}) : <b>${formatCurrency(baseRC)} DT</b>`;
+    const enPlus = (t, prix, quoi) => (excedent(t) > 0 ? `, dont ${formatCurrency(prix * excedent(t))} DT pour ${nombreFr(+excedent(t).toFixed(6))}${NNBSP}t ${quoi} au-delà de 3,5${NNBSP}t` : '');
+    const poser = (id, html) => { $('#' + id).innerHTML = html; $('#' + id).hidden = !html; };
+    poser('cvHint', !baseRC ? '' : base + (v.usage === 'agricole' ? enPlus(v.poidsTotal, 13, 'de poids total') : ''));
+    poser('ptHint', v.usage === 'propre-compte' && lourd && baseRC ? base + enPlus(v.poidsTotal, 21, 'de poids total')
+      : `En tonnes, par exemple 7,5. Le tarif change au-delà de 3,5${NNBSP}t.`);
+    poser('cuHint', baseRC && lourd ? base + enPlus(v.chargeUtile, 40, 'de charge utile') : 'En tonnes, par exemple 10.');
+    poser('ttHint', baseRC ? base : '');
+    poser('cyHint', baseRC ? `Prime nette RC : <b>${formatCurrency(baseRC)} DT</b>. Les deux-roues n’ont pas de bonus-malus.` : 'Le tarif change au-delà de 125 cm³.');
+    $('#bmHint').innerHTML = `Coefficient × ${nombreFr(coefRC)}${baseRC ? ` : prime nette RC <b>${formatCurrency(baseRC * coefRC)} DT</b>` : ''}${prive ? '' : '. Nouvel assuré : classe 5.'}`;
     const age = vehicleAgeYears();
     const hint = $('#ageHint');
     if (!$('#pmec').value) { hint.className = 'hint'; hint.textContent = ''; return; }
     const years = Math.floor(age);
     const ageText = years < 1 ? 'Véhicule de moins d’un an' : `Véhicule de ${years} an${years > 1 ? 's' : ''}`;
-    if (age > 10) {
+    if (!prive) {
+      hint.className = 'hint';
+      hint.textContent = ageText + '.';
+    } else if (age > 10) {
       hint.className = 'hint-warn';
       hint.innerHTML = `${icon('i-warn')}<span>${ageText} : Dommages au véhicule et Dommages et collision indisponibles.</span>`;
     } else if (age > 5) {
@@ -3253,16 +3436,28 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   const todayIso = () => new Date().toISOString().split('T')[0];
   const pmecInFuture = () => Boolean($('#pmec').value) && $('#pmec').value > todayIso();
   function missingInputs() {
-    const miss = [];
+    const v = readVehicle();
+    // champs propres à l'usage, dans l'ordre de l'écran ; la puissance et la classe ont toujours une valeur
+    const miss = champsUtiles(v).filter(id => {
+      if (id === 'poidsTotal' || id === 'chargeUtile') return !(v[id] > 0 && v[id] < TONNES_MAX);
+      if (id === 'cylindree') return !(v.cylindree > 0);
+      return id === 'typeTracteur' && !TARIF_TRACTEUR[v.typeTracteur];
+    });
     if (!$('#pmec').value || pmecInFuture()) miss.push('pmec');
-    if (!(numberOf('valeurVenale') > 0)) miss.push('valeurVenale');
+    if (!rcSeule(v) && !(numberOf('valeurVenale') > 0)) miss.push('valeurVenale');
     return miss;
   }
   function renderValidation(miss) {
     $('#pmecError span').textContent = pmecInFuture()
       ? 'La date de PMEC ne peut pas être dans le futur.'
       : 'Saisissez la date de première mise en circulation (PMEC) du véhicule.';
-    [['pmec', 'pmecError'], ['valeurVenale', 'vvError']].forEach(([id, err]) => {
+    const tonnes = (id, quoi) => (decimalOf(id) >= TONNES_MAX ? `Saisissez ${quoi} en tonnes, pas en kilogrammes (7${NNBSP}500 kg = 7,5${NNBSP}t).` : `Saisissez ${quoi} en tonnes, par exemple 7,5.`);
+    $('#ptError span').textContent = tonnes('poidsTotal', 'le poids total');
+    $('#cuError span').textContent = tonnes('chargeUtile', 'la charge utile');
+    $('#ttError span').textContent = 'Choisissez le type de machine.';
+    $('#cyError span').textContent = 'Saisissez la cylindrée en cm³, par exemple 125.';
+    $('#cuWarn').hidden = !(decimalOf('chargeUtile') > 0 && decimalOf('chargeUtile') >= decimalOf('poidsTotal'));
+    [['pmec', 'pmecError'], ['valeurVenale', 'vvError'], ['poidsTotal', 'ptError'], ['chargeUtile', 'cuError'], ['typeTracteur', 'ttError'], ['cylindree', 'cyError']].forEach(([id, err]) => {
       const bad = showErrors && miss.includes(id);
       $('#' + err).hidden = !bad;
       $('#' + id).closest('.field').classList.toggle('is-invalid', bad);
@@ -3288,7 +3483,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     return false;
   }
   // « la date de PMEC et la valeur vénale »
-  const MISSING_LABELS = { pmec: 'la date de PMEC', valeurCatalogue: 'la valeur catalogue', valeurVenale: 'la valeur vénale' };
+  const MISSING_LABELS = { pmec: 'la date de PMEC', valeurCatalogue: 'la valeur catalogue', valeurVenale: 'la valeur vénale', poidsTotal: 'le poids total', chargeUtile: 'la charge utile', typeTracteur: 'le type de machine', cylindree: 'la cylindrée' };
   function listMissing(miss, wrap) {
     const parts = miss.map(id => wrap ? wrap(MISSING_LABELS[id]) : MISSING_LABELS[id]);
     return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' et ' + parts[parts.length - 1] : parts[0];
@@ -3305,6 +3500,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     renderResults(lastQuote);
     renderMix($('#mixResults'), lastQuote);
     renderMeter(lastQuote);
+    renderUsage();
     renderHints();
     renderReduction();
     renderValidation(miss);
@@ -3318,6 +3514,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   // Instantané complet de la simulation, champs vides compris
   function takeSnapshot() {
     return {
+      u: state.usage, pt: $('#poidsTotal').value, cu: $('#chargeUtile').value, tt: $('#typeTracteur').value, cy: $('#cylindree').value, pv: state.prive,
       places: $('#places').value, vc: $('#valeurCatalogue').value, vv: $('#valeurVenale').value,
       cv: $('#cv').value, bm: $('#classBonusMalus').value, pmec: $('#pmec').value,
       fr: ($('input[name="fractionnement"]:checked') || {}).value || 'annuel',
@@ -3329,8 +3526,12 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   function restoreSnapshot(snap) {
     restoring = true;
     $('#places').value = snap.places; $('#valeurCatalogue').value = snap.vc; $('#valeurVenale').value = snap.vv;
-    if (CV_TARIF_BASE[snap.cv]) $('#cv').value = snap.cv;
-    if (BONUS_MALUS_COEFFICIENTS[snap.bm]) $('#classBonusMalus').value = snap.bm;
+    setUsage(snap.u); // brouillon d'avant les usages : privé
+    state.prive = snap.pv || null;
+    $('#poidsTotal').value = snap.pt || ''; $('#chargeUtile').value = snap.cu || '';
+    $('#typeTracteur').value = snap.tt || ''; $('#cylindree').value = snap.cy || '';
+    if (cvValide(snap.cv)) $('#cv').value = snap.cv;
+    if (echelleBM(state.usage)[snap.bm]) $('#classBonusMalus').value = snap.bm;
     $('#pmec').value = snap.pmec || '';
     $$('input[name="fractionnement"]').forEach(r => { r.checked = r.value === snap.fr; });
     state.formula = snap.formula === 'personnalisee' ? 'personnalisee' : 'basique';
@@ -3389,7 +3590,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   const canUndo = () => undoIndex > 0 || Boolean(recordTimer);
   const canRedo = () => undoIndex < undoStack.length - 1;
   // Brouillon : la dernière simulation est gardée sur l'appareil et proposée à la réouverture
-  const hasVehicle = snap => Boolean(snap.vv || snap.vc || snap.pmec);
+  const hasVehicle = snap => Boolean(snap.vv || snap.vc || snap.pmec || snap.pt || snap.tt || snap.cy);
   function saveDraft(snap) {
     if (!hasVehicle(snap)) { store.remove('simDraft'); return; }
     const q = lastQuote && lastQuote.ready ? lastQuote.primeFinale : null;
@@ -3415,8 +3616,11 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     const card = $('#resumeCard');
     const draft = readDraft();
     if (!draft) { card.hidden = true; return; }
-    const facts = [`${draft.snap.cv} CV`, `Classe ${draft.snap.bm}`];
-    if (draft.snap.vv) facts.push(`valeur ${formatCurrency(Number(draft.snap.vv)).replace(/\.000$/, '')}${NNBSP}DT`);
+    const sn = draft.snap;
+    const dec = t => parseFloat(String(t || '').replace(/\s/g, '').replace(',', '.')) || 0;
+    const v = { usage: usageOf({ usage: sn.u }), cv: sn.cv, poidsTotal: dec(sn.pt), chargeUtile: dec(sn.cu), typeTracteur: sn.tt, cylindree: dec(sn.cy) };
+    const facts = [rcSeule(v) ? USAGES[v.usage].court : '', ...vehicleFacts(v), champsUtiles(v).includes('classe') ? `Classe ${sn.bm}` : ''].filter(Boolean);
+    if (!rcSeule(v) && sn.vv) facts.push(`valeur ${formatCurrency(Number(draft.snap.vv)).replace(/\.000$/, '')}${NNBSP}DT`);
     $('#resumeMeta').textContent = facts.join(' · ') + ' · ' + whenLabel(draft.savedAt);
     $('#resumePrime').textContent = draft.prime ? `${formatCurrency(draft.prime)}${NNBSP}DT` : '';
     $('#resumePrime').hidden = !draft.prime;
@@ -3843,7 +4047,12 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     const dpmec = fd.dpmec || $('#pmec').value;
     set('offreDPMEC', formatDateFr(dpmec));
     const bm = $('#classBonusMalus');
-    set('offreClasseBM', bm.options[bm.selectedIndex] ? bm.options[bm.selectedIndex].text : bm.value);
+    const v = readVehicle();
+    set('offreClasseBM', !champsUtiles(v).includes('classe') ? 'Sans bonus-malus' : bm.options[bm.selectedIndex] ? bm.options[bm.selectedIndex].text : bm.value);
+    set('offreUsage', USAGES[v.usage].label);
+    $('#offreCaracRow').hidden = !rcSeule(v);
+    set('offreCarac', vehicleFacts(v).join(' · '));
+    $('#offreAssist').hidden = rcSeule(v); // l'assistance ne figure pas dans une offre RC seule
     $('#dateOffre').textContent = new Date().toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
 
     const q = lastQuote || computeQuote();
@@ -3875,12 +4084,16 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
       data: {
         userInfo: readUserForm(),
         vehicleInfo: {
-          places: parseInt($('#places').value, 10) || 0,
-          valeurCatalogue: v.valeurCatalogue,
-          valeurVenale: v.valeurVenale,
-          cv: v.cv,
+          usage: v.usage,
+          // seules les données utiles à l'usage sont enregistrées
+          ...(rcSeule(v) ? Object.fromEntries(champsUtiles(v).filter(id => id !== 'classe').map(id => [id, v[id]])) : {
+            places: parseInt($('#places').value, 10) || 0,
+            valeurCatalogue: v.valeurCatalogue,
+            valeurVenale: v.valeurVenale,
+            cv: v.cv,
+          }),
           dpmec: $('#dpmec').value,
-          classBonusMalus: $('#classBonusMalus').value,
+          classBonusMalus: champsUtiles(v).includes('classe') ? $('#classBonusMalus').value : '',
           tauxReduction: String(state.reduction),
           pmec: $('#pmec').value,
           fractionnement: v.fractionnement,
@@ -3921,8 +4134,8 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     const u = userOf(o); const v = vehOf(o);
     const car = [u.marque, u.modele].filter(x => x && String(x).trim()).join(' ');
     const rate = parseFloat(v.tauxReduction) || 0;
-    return [car, v.cv ? `${v.cv} CV` : '', v.classBonusMalus ? `Classe ${v.classBonusMalus}` : '',
-      v.formula === 'personnalisee' ? 'Personnalisée' : (v.formula ? 'Basique' : ''),
+    return [car, rcSeule(v) ? USAGES[usageOf(v)].court : '', ...vehicleFacts(v), v.classBonusMalus ? `Classe ${v.classBonusMalus}` : '',
+      rcSeule(v) || v.formula ? formulaName(v, v.formula) : '',
       v.fractionnement === 'semestriel' ? 'Semestriel' : '', rate ? `Réduction ${rate}${NNBSP}%` : ''].filter(Boolean);
   }
   const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -3933,7 +4146,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     const cvs = [];
     q = q.replace(/(\d+)\s*cv\b/g, (m, n) => { cvs.push(n); return ' '; });
     if (cvs.some(n => String(v.cv) !== n)) return false;
-    const hay = fold([offerTitle(o), u.cin, u.mobile, u.email, u.marque, u.modele, u.agence, o.date, (o.data && o.data.primeTotal)].join(' '));
+    const hay = fold([offerTitle(o), u.cin, u.mobile, u.email, u.marque, u.modele, u.agence, o.date, (o.data && o.data.primeTotal), rcSeule(v) ? `${USAGES[usageOf(v)].label} ${vehicleFacts(v).join(' ')}` : ''].join(' '));
     return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w));
   }
   function renderDevisStats(all, shown) {
@@ -3941,12 +4154,13 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     if (!all.length) { el.textContent = ''; return; }
     const primes = shown.map(primeOf).filter(x => x > 0);
     const avg = primes.length ? primes.reduce((a, b) => a + b, 0) / primes.length : 0;
-    const perso = shown.filter(o => vehOf(o).formula === 'personnalisee').length;
+    const seules = shown.filter(o => rcSeule(vehOf(o))).length;
+    const perso = shown.filter(o => !rcSeule(vehOf(o)) && vehOf(o).formula === 'personnalisee').length;
     const parts = [
       shown.length === all.length ? `${all.length} devis` : `${shown.length} devis sur ${all.length}`,
       primes.length ? `prime moyenne ${formatCurrency(avg)} DT` : '',
       primes.length > 1 ? `de ${formatCurrency(Math.min(...primes))} à ${formatCurrency(Math.max(...primes))} DT` : '',
-      shown.length ? `${shown.length - perso} basique · ${perso} personnalisée` : '',
+      shown.length ? `${shown.length - perso - seules} basique · ${perso} personnalisée${seules ? ` · ${seules} RC seule` : ''}` : '',
     ].filter(Boolean);
     el.textContent = parts.join(' · ');
   }
@@ -4260,14 +4474,15 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     if (!offers.length) return;
     const cell = v => { const t = String(v == null ? '' : v); return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const dec = n => (Number(n) || 0).toFixed(3).replace('.', ',');
-    const head = ['Date', 'Client', 'CIN', 'Mobile', 'Email', 'Agence', 'Marque', 'Modèle', 'Puissance (CV)', 'Classe bonus-malus', 'Places', 'Valeur catalogue (DT)', 'Valeur vénale (DT)', 'PMEC', 'Formule', 'Fractionnement', 'Réduction (%)', 'Garanties', 'Prime totale TTC (DT)', 'Statut', "Date d'effet", 'Prochaine échéance'];
+    const head = ['Date', 'Client', 'CIN', 'Mobile', 'Email', 'Agence', 'Marque', 'Modèle', 'Puissance (CV)', 'Classe bonus-malus', 'Places', 'Valeur catalogue (DT)', 'Valeur vénale (DT)', 'PMEC', 'Formule', 'Fractionnement', 'Réduction (%)', 'Garanties', 'Prime totale TTC (DT)', 'Statut', "Date d'effet", 'Prochaine échéance', 'Usage', 'Poids total (t)', 'Charge utile (t)', 'Type de machine', 'Cylindrée (cm³)'];
     const rows = offers.map(o => {
       const u = userOf(o); const v = vehOf(o);
       const gs = ((o.data && o.data.guarantees) || []).filter(g => g.enabled).map(g => (DEF[g.id] ? DEF[g.id].name : g.id)).join(' + ');
       return [o.date, offerTitle(o) === 'Client non renseigné' ? '' : offerTitle(o), u.cin, u.mobile, u.email, u.agence, u.marque, u.modele, v.cv, v.classBonusMalus, v.places,
-        dec(v.valeurCatalogue), dec(v.valeurVenale), v.pmec ? formatDateFr(v.pmec) : '', v.formula === 'personnalisee' ? 'Personnalisée' : 'Basique',
+        rcSeule(v) ? '' : dec(v.valeurCatalogue), rcSeule(v) ? '' : dec(v.valeurVenale), v.pmec ? formatDateFr(v.pmec) : '', formulaName(v, v.formula),
         v.fractionnement === 'semestriel' ? 'Semestriel' : 'Annuel', parseFloat(v.tauxReduction) || 0, gs, dec(primeOf(o)),
-        STATUS[statusOf(o)].label, u.dateEffet ? formatDateFr(u.dateEffet) : '', (() => { const d = offerDue(o); return d ? d.toLocaleDateString('fr-FR') : ''; })()].map(cell).join(';');
+        STATUS[statusOf(o)].label, u.dateEffet ? formatDateFr(u.dateEffet) : '', (() => { const d = offerDue(o); return d ? d.toLocaleDateString('fr-FR') : ''; })(),
+        USAGES[usageOf(v)].label, ...[v.poidsTotal, v.chargeUtile].map(n => (n ? nombreFr(n) : '')), TYPES_TRACTEUR[v.typeTracteur] || '', v.cylindree ? nombreFr(v.cylindree) : ''].map(cell).join(';');
     });
     downloadFile(`devis-${fileDate()}.csv`, '\ufeff' + [head.map(cell).join(';'), ...rows].join('\r\n'), 'text/csv;charset=utf-8');
     toast(`${offers.length} devis exportés pour Excel.`);
@@ -4303,10 +4518,12 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
 
   /* Nouveau devis : tout repart de zéro, annulable pendant 6 s */
   function newQuote() {
-    const snapshot = { params: simulationParams(), user: store.get('userFormData'), chosen: state.guaranteesChosen, step: state.step };
+    const snapshot = { snap: takeSnapshot(), user: store.get('userFormData'), step: state.step };
     GUARANTEES.forEach(d => { state.g[d.id] = { enabled: d.enabled, franchise: d.franchise, capital: d.capital }; });
+    setUsage('prive');
+    state.prive = null;
     $('#places').value = 5; $('#cv').value = '5'; $('#classBonusMalus').value = '4';
-    ['pmec', 'valeurCatalogue', 'valeurVenale'].forEach(id => { $('#' + id).value = ''; });
+    ['pmec', 'valeurCatalogue', 'valeurVenale', 'poidsTotal', 'chargeUtile', 'typeTracteur', 'cylindree'].forEach(id => { $('#' + id).value = ''; });
     $$('input[name="fractionnement"]').forEach(r => { r.checked = r.value === 'annuel'; });
     ['nom', 'prenom', 'cin', 'adresse', 'mobile', 'email', 'agence', 'marque', 'modele', 'dpmec'].forEach(id => { $('#' + id).value = ''; });
     store.remove('userFormData');
@@ -4319,9 +4536,8 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     toast('Nouveau devis : saisissez le véhicule.', null, {
       label: 'Annuler',
       run: () => {
-        applyParams(new URLSearchParams(snapshot.params));
+        restoreSnapshot(snapshot.snap);
         if (snapshot.user) { store.set('userFormData', snapshot.user); loadUserFormData(); }
-        state.guaranteesChosen = snapshot.chosen;
         refresh();
         goToStep(snapshot.step || 1, { force: true });
         toast('Devis précédent rétabli.');
@@ -4338,12 +4554,16 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     }
     const v = data.vehicleInfo || {};
     const setValue = (fieldId, value) => { $('#' + fieldId).value = value != null ? value : ''; };
-    setValue('places', v.places);
+    setUsage(v.usage); // ancien devis sans usage : privé
+    state.prive = null;
+    if (!rcSeule(v)) setValue('places', v.places);
     setValue('valeurCatalogue', v.valeurCatalogue);
     setValue('valeurVenale', v.valeurVenale);
-    setValue('cv', v.cv);
+    if (!rcSeule(v) || cvValide(v.cv)) setValue('cv', v.cv);
+    ['poidsTotal', 'chargeUtile', 'cylindree'].forEach(id => setValue(id, v[id] ? nombreFr(v[id]) : ''));
+    setValue('typeTracteur', v.typeTracteur);
     setValue('dpmec', v.dpmec);
-    setValue('classBonusMalus', v.classBonusMalus);
+    if (!rcSeule(v) || v.classBonusMalus) setValue('classBonusMalus', v.classBonusMalus);
     // anciens devis sans PMEC : la date du formulaire proposant (DPMEC) en tient lieu
     if (v.pmec || v.dpmec) setValue('pmec', v.pmec || v.dpmec);
     if (v.fractionnement) $$('input[name="fractionnement"]').forEach(r => { r.checked = r.value === v.fractionnement; });
@@ -4395,8 +4615,8 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
       return `<tr><th scope="row">${label}</th>${values.map(v => `<td class="${diff ? 'is-diff' : ''}">${escapeHtml(v || '-')}</td>`).join('')}</tr>`;
     };
     const header = selected.map((o, i) => `<th scope="col"><span class="compare-col-title">${escapeHtml(offerTitle(o))}</span><span class="compare-col-sub">Devis ${i + 1} · ${escapeHtml(o.date || '')}</span></th>`).join('');
-    const veh = o => { const v = vehOf(o); return [v.cv ? `${v.cv} CV` : '', v.classBonusMalus ? `classe ${v.classBonusMalus}` : '', v.valeurVenale ? `valeur vénale ${formatCurrency(Number(v.valeurVenale))} DT` : ''].filter(Boolean).join(' · '); };
-    const formula = o => { const v = vehOf(o); return [v.formula === 'personnalisee' ? 'Personnalisée' : 'Basique', v.fractionnement === 'semestriel' ? 'semestriel' : 'annuel'].join(' · '); };
+    const veh = o => { const v = vehOf(o); return [...vehicleFacts(v), v.classBonusMalus ? `classe ${v.classBonusMalus}` : '', v.valeurVenale ? `valeur vénale ${formatCurrency(Number(v.valeurVenale))} DT` : ''].filter(Boolean).join(' · '); };
+    const formula = o => { const v = vehOf(o); return [formulaName(v, v.formula), v.fractionnement === 'semestriel' ? 'semestriel' : 'annuel'].join(' · '); };
     const guarantees = i => {
       const mine = maps[i]; const other = maps[1 - i];
       const items = GUARANTEES.filter(d => mine.has(d.id)).map(d => {
@@ -4413,6 +4633,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
         <thead><tr><th scope="col"><span class="sr-only">Critère</span></th>${header}</tr></thead>
         <tbody>
           <tr><th scope="row">Prime totale TTC</th>${selected.map((o, i) => `<td><span class="compare-prime">${escapeHtml((o.data && o.data.primeTotal) || '-')}</span>${i === best ? `<span class="best-badge">${icon('i-check')}La moins chère</span>` : (best >= 0 ? `<span class="compare-gap">+${formatCurrency(gap)} DT par rapport à l'autre devis</span>` : '')}</td>`).join('')}</tr>
+          ${row('Usage', selected.map(o => USAGES[usageOf(vehOf(o))].label))}
           ${row('Véhicule', selected.map(veh))}
           ${row('Formule', selected.map(formula))}
           ${row('Réduction', selected.map(o => (parseFloat(vehOf(o).tauxReduction) || 0) + NNBSP + '%'))}
@@ -4450,7 +4671,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   }
   function findReductionForTarget(e) {
     e.preventDefault();
-    if (!requireReady()) return;
+    if (!requirePrive() || !requireReady()) return;
     const target = parseAmount($('#targetPremium').value);
     if (isNaN(target)) { showTargetResult('warn', 'Saisissez une prime cible en DT, par exemple 900.'); return; }
     const milli = v => Math.round(v * 1000);
@@ -4537,7 +4758,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     $$('#packsContent [data-pack]').forEach(btn => btn.addEventListener('click', () => choosePack(btn.dataset.pack)));
   }
   function openPacks() {
-    if (!requireReady()) return;
+    if (!requirePrive() || !requireReady()) return;
     renderPacks();
     openDialog($('#packsModal'));
   }
@@ -4574,6 +4795,14 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   function simulationParams() {
     const v = readVehicle();
     const mask = MASK_IDS.reduce((m, id, i) => (state.g[id].enabled ? m | (1 << i) : m), 0);
+    if (rcSeule(v)) {
+      const utiles = champsUtiles(v);
+      const params = new URLSearchParams({ u: v.usage, d: $('#pmec').value, fr: v.fractionnement === 'semestriel' ? 's' : 'a', g: mask.toString(16) });
+      if (utiles.includes('cv')) params.set('cv', v.cv);
+      if (utiles.includes('classe')) params.set('bm', String(v.classBM));
+      Object.entries({ poidsTotal: 'pt', chargeUtile: 'cu', typeTracteur: 'tt', cylindree: 'cy' }).forEach(([id, k]) => { if (utiles.includes(id)) params.set(k, String(v[id])); });
+      return params.toString();
+    }
     const params = new URLSearchParams({
       p: String(v.places), vc: String(v.valeurCatalogue), vv: String(v.valeurVenale), cv: v.cv, bm: String(v.classBM),
       d: $('#pmec').value, fr: v.fractionnement === 'semestriel' ? 's' : 'a', f: state.formula === 'personnalisee' ? 'p' : 'b',
@@ -4599,7 +4828,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   }
   function shareText(link) {
     const q = lastQuote || computeQuote();
-    return `Offre d'assurance automobile : prime totale TTC ${formatCurrency(q.primeFinale)} DT (formule ${state.formula === 'basique' ? 'basique' : 'personnalisée'}, ${q.vehicle.fractionnement === 'semestriel' ? 'semestriel' : 'annuel'}). Retrouvez la simulation : ${link}`;
+    return `Offre d'assurance automobile : prime totale TTC ${formatCurrency(q.primeFinale)} DT (${rcSeule(q.vehicle) ? `responsabilité civile seule, usage : ${USAGES[q.vehicle.usage].label}` : `formule ${state.formula === 'basique' ? 'basique' : 'personnalisée'}`}, ${q.vehicle.fractionnement === 'semestriel' ? 'semestriel' : 'annuel'}). Retrouvez la simulation : ${link}`;
   }
   function whatsappNumber(mobile) {
     const digits = String(mobile || '').replace(/\D/g, '').replace(/^00/, '');
@@ -4652,7 +4881,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     const hash = window.location.hash.replace(/^#/, '');
     if (!hash) return false;
     const q = new URLSearchParams(hash);
-    if (!q.has('cv') || !q.has('g')) return false;
+    if (!q.has('g') || !(q.has('cv') || q.has('u'))) return false;
     applyParams(q);
     history.replaceState(null, '', window.location.href.split('#')[0]);
     $('#homeIntro').hidden = true;
@@ -4670,8 +4899,12 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     const places = num('p', 1, 99); if (places != null) $('#places').value = places;
     const vc = num('vc', 0, 1e9); if (vc != null) $('#valeurCatalogue').value = vc;
     const vv = num('vv', 0, 1e9); if (vv != null) $('#valeurVenale').value = vv;
-    if (CV_TARIF_BASE[q.get('cv')]) $('#cv').value = q.get('cv');
-    if (BONUS_MALUS_COEFFICIENTS[q.get('bm')]) $('#classBonusMalus').value = q.get('bm');
+    setUsage(q.get('u')); // ancien lien sans usage : privé
+    state.prive = null;
+    [['pt', 'poidsTotal'], ['cu', 'chargeUtile'], ['cy', 'cylindree']].forEach(([k, id]) => { const n = num(k, 0, 1e5); $('#' + id).value = n ? nombreFr(n) : ''; });
+    $('#typeTracteur').value = Object.hasOwn(TARIF_TRACTEUR, q.get('tt') || '') ? q.get('tt') : '';
+    if (cvValide(q.get('cv'))) $('#cv').value = q.get('cv');
+    if (echelleBM(state.usage)[q.get('bm')]) $('#classBonusMalus').value = q.get('bm');
     if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '')) $('#pmec').value = q.get('d');
     const fr = q.get('fr') === 's' ? 'semestriel' : 'annuel';
     $$('input[name="fractionnement"]').forEach(r => { r.checked = r.value === fr; });
@@ -5218,7 +5451,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     toast(`Couverture appliquée : ${formatCurrency(lastQuote.primeFinale)} DT.`);
   }
   function openBudget() {
-    if (!requireReady()) return;
+    if (!requirePrive() || !requireReady()) return;
     $('#budgetRate').textContent = `${state.reduction}${NNBSP}%`;
     $('#budgetPeriod').textContent = readVehicle().fractionnement === 'semestriel' ? 'par semestre' : 'par an';
     $('#budgetResults').innerHTML = '';
@@ -5256,12 +5489,12 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
     const v = q.vehicle;
     const client = [fd.prenom, fd.nom].filter(x => x && String(x).trim()).join(' ');
     $('#presentFor').textContent = client ? `Proposition pour ${client}` : "Proposition d'assurance automobile";
-    $('#presentTitle').textContent = state.formula === 'basique' ? 'Assurance automobile, formule basique' : 'Assurance automobile, formule personnalisée';
+    $('#presentTitle').textContent = rcSeule(v) ? 'Assurance automobile, RC seule' : state.formula === 'basique' ? 'Assurance automobile, formule basique' : 'Assurance automobile, formule personnalisée';
     const car = [fd.marque, fd.modele].filter(x => x && String(x).trim()).join(' ');
     const bm = $('#classBonusMalus');
-    $('#presentVehicle').textContent = [car, `${v.cv} CV`, bm.options[bm.selectedIndex] ? bm.options[bm.selectedIndex].text : '', `valeur vénale ${formatCurrency(v.valeurVenale)}${NNBSP}DT`].filter(Boolean).join(' · ');
+    $('#presentVehicle').textContent = [car, rcSeule(v) ? USAGES[v.usage].label : '', ...vehicleFacts(v), champsUtiles(v).includes('classe') && bm.options[bm.selectedIndex] ? bm.options[bm.selectedIndex].text : '', rcSeule(v) ? '' : `valeur vénale ${formatCurrency(v.valeurVenale)}${NNBSP}DT`].filter(Boolean).join(' · ');
     $('#presentPeriod').textContent = v.fractionnement === 'semestriel' ? 'par semestre' : 'par an';
-    const facts = [['Formule', state.formula === 'basique' ? 'Basique' : 'Personnalisée'], ['Paiement', v.fractionnement === 'semestriel' ? 'Semestriel' : 'Annuel']];
+    const facts = [['Formule', formulaName(v, state.formula)], ['Paiement', v.fractionnement === 'semestriel' ? 'Semestriel' : 'Annuel']];
     if (state.reduction) facts.push(['Réduction', `${state.reduction}${NNBSP}%`]);
     facts.push(['Garanties', String(q.lines.length)]);
     $('#presentFacts').innerHTML = facts.map(([k, val]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(val)}</dd></div>`).join('');
@@ -5321,7 +5554,7 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
   function paletteCommands() {
     const step = (n, title, sub, ic, kw) => ({ title, sub, icon: ic, kw, run: () => { enterApp('devis'); goToStep(n); } });
     return [
-      step(1, 'Étape 1 · Véhicule', 'Places, valeurs, puissance fiscale, bonus-malus, date de PMEC', 'g-rc', 'vehicule voiture cv pmec valeur'),
+      step(1, 'Étape 1 · Véhicule', 'Usage, puissance fiscale, valeurs, bonus-malus, date de PMEC', 'g-rc', 'vehicule voiture cv pmec valeur places usage marchandises transport agricole tracteur moto deux-roues poids'),
       step(2, 'Étape 2 · Garanties', 'Formule, franchises et capitaux', 'i-shield', 'garanties formule basique personnalisee franchise capital'),
       step(3, 'Étape 3 · Résumé', 'Primes, taxes, réduction et répartition', 'i-list', 'resume prime taxes reduction tua'),
       { title: "Voir l'offre", sub: "Document imprimable de l'offre", icon: 'i-receipt', kw: 'offre imprimer pdf document', run: () => { enterApp('devis'); voirOffre(); } },
@@ -5330,11 +5563,11 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
       { title: 'Annuler la dernière modification', sub: 'Ctrl Z', icon: 'i-undo', kw: 'annuler retour arriere defaire undo', run: () => { enterApp('devis'); stepHistory(-1); }, hidden: !canUndo() },
       { title: 'Rétablir la modification', sub: 'Ctrl Y', icon: 'i-redo', kw: 'retablir refaire redo', run: () => { enterApp('devis'); stepHistory(1); }, hidden: !canRedo() },
       { title: 'Nouveau devis', sub: 'Repartir d’une simulation vide', icon: 'i-plus', kw: 'nouveau vider reinitialiser', run: () => { enterApp('devis'); newQuote(); } },
-      { title: 'Meilleure couverture pour un budget', sub: 'La couverture la plus complète sous un budget TTC', icon: 'i-target', kw: 'budget optimiser optimiseur couverture moins cher maximum', run: () => { enterApp('devis'); openBudget(); } },
+      { title: 'Meilleure couverture pour un budget', sub: 'La couverture la plus complète sous un budget TTC', icon: 'i-target', kw: 'budget optimiser optimiseur couverture moins cher maximum', run: () => { enterApp('devis'); openBudget(); }, hidden: state.usage !== 'prive' },
       { title: 'Présenter au client', sub: 'Plein écran : prime, garanties, répartition, code QR', icon: 'i-present', kw: 'presentation client ecran plein', run: () => { enterApp('devis'); openPresent(); } },
       { title: 'Envoyer l’offre en PDF', sub: 'WhatsApp, e-mail ou autre application', icon: 'i-receipt', kw: 'pdf offre envoyer whatsapp document', run: () => { enterApp('devis'); openShare(); } },
       { title: 'Partager la simulation', sub: 'Lien, code QR, WhatsApp, e-mail', icon: 'i-share', kw: 'partager lien qr whatsapp email', run: () => { enterApp('devis'); openShare(); } },
-      { title: 'Propositions en 3 formules', sub: 'Comparer trois niveaux de couverture', icon: 'i-compare', kw: 'formules packs propositions comparer', run: () => { enterApp('devis'); openPacks(); } },
+      { title: 'Propositions en 3 formules', sub: 'Comparer trois niveaux de couverture', icon: 'i-compare', kw: 'formules packs propositions comparer', run: () => { enterApp('devis'); openPacks(); }, hidden: state.usage !== 'prive' },
       { title: 'Sinistre · Constat amiable', sub: 'Responsabilités selon le barème FTUSA', icon: 'i-warn', kw: 'sinistre constat accident responsabilite', run: () => { enterApp('sinistre'); window.Sinistre && window.Sinistre.showTab('constat'); } },
       { title: 'Sinistre · Déclaration d’accident', sub: 'Préparer le constat : véhicules, croquis, chocs, photos', icon: 'i-pen', kw: 'declaration accident croquis photos chocs constat', run: () => { enterApp('sinistre'); window.Sinistre && window.Sinistre.showTab('declaration'); } },
       { title: 'Sinistre · Barème FTUSA', sub: 'Les 25 cas du barème de responsabilité', icon: 'i-info', kw: 'bareme ftusa cas', run: () => { enterApp('sinistre'); window.Sinistre && window.Sinistre.showTab('bareme'); } },
@@ -5562,7 +5795,9 @@ html[data-theme="dark"] .apps-in { color: #70b5f9; }
       el.addEventListener('change', refresh);
     });
     ['valeurCatalogue', 'valeurVenale'].forEach(id => $('#' + id).addEventListener('blur', e => stripLeadingZeros(e.target)));
-    ['cv', 'classBonusMalus'].forEach(id => $('#' + id).addEventListener('change', refresh));
+    ['cv', 'classBonusMalus', 'typeTracteur'].forEach(id => $('#' + id).addEventListener('change', refresh));
+    ['poidsTotal', 'chargeUtile', 'cylindree'].forEach(id => $('#' + id).addEventListener('input', refresh));
+    $('#usage').addEventListener('change', e => changeUsage(e.target.value));
     $$('input[name="fractionnement"]').forEach(r => r.addEventListener('change', refresh));
     $$('input[name="formula"]').forEach(r => r.addEventListener('change', () => { if (r.checked) setFormula(r.value); }));
     $('#reductionSlider').addEventListener('input', e => {

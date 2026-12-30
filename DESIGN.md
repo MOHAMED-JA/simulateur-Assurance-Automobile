@@ -176,7 +176,7 @@ A restrained palette: cool neutrals, one saturated cobalt, a deep ink surface fo
 ### Neutral
 - **Cool Ground** (#f6f7f9): the page field, with a faint dot grid fading out behind the home screen.
 - **Surface** (#ffffff): panels, cards, dialogs, the top bar, the stuck action bar.
-- **Sunk Surface** (#f2f4f7): table heads, tab and segmented tracks, the fixed usage field, verdict rows.
+- **Sunk Surface** (#f2f4f7): table heads, tab and segmented tracks, verdict rows.
 - **Hairline** (#e4e7ec) and **Hairline Strong** (#cdd2db): dividers and card rings; input and secondary button outlines.
 - **Ink** (#0f1522): text. **Slate** (#5b6474): secondary text and hints (5.5:1 on the ground).
 - **Tile Off** (#eef0f3) with **Tile Off Ink** (#8a93a3): icon tiles of guarantees that are off or unavailable.
